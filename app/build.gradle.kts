@@ -20,6 +20,7 @@ plugins {
 
 val plainApplicationId = "com.ismartcoding.plain"
 val plainDebugSuffix = ".debug"
+val plainMinSdk = 26
 val keystoreProperties = Properties()
 rootProject.file("keystore.properties").let {
     if (it.exists()) {
@@ -33,7 +34,7 @@ android {
     }
     defaultConfig {
         applicationId = plainApplicationId
-        minSdk = 28
+        minSdk = plainMinSdk
         targetSdk = 37
         testInstrumentationRunner = providers.gradleProperty("testInstrumentationRunner")
             .orElse("androidx.test.runner.AndroidJUnitRunner").get()
@@ -140,6 +141,12 @@ android {
         compose = true
     }
 
+    lint {
+        checkDependencies = true
+        error += "NewApi"
+        abortOnError = true
+    }
+
 
 
     packaging {
@@ -206,14 +213,27 @@ val androidSdk = File(System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SD
 val androidNdk = System.getenv("ANDROID_NDK_HOME")?.let(::File)
     ?: File(androidSdk, "ndk").listFiles()?.filter { it.isDirectory }?.maxByOrNull { it.name }
     ?: error("Android NDK is required to build Rust preferences")
-val ndkHost = File(androidNdk, "toolchains/llvm/prebuilt").listFiles()?.firstOrNull { it.isDirectory }
+val ndkPrebuiltDir = File(androidNdk, "toolchains/llvm/prebuilt")
+val ndkHostCandidates = run {
+    val osName = System.getProperty("os.name").lowercase()
+    val osArch = System.getProperty("os.arch").lowercase()
+    val isArm64 = osArch == "aarch64" || osArch == "arm64"
+    when {
+        osName.contains("linux") -> if (isArm64) listOf("linux-arm64", "linux-x86_64") else listOf("linux-x86_64")
+        osName.contains("mac") || osName.contains("darwin") -> if (isArm64) listOf("darwin-arm64", "darwin-x86_64") else listOf("darwin-x86_64")
+        osName.contains("win") -> listOf("windows-x86_64")
+        else -> emptyList()
+    }
+}
+val ndkHost = ndkHostCandidates.map { File(ndkPrebuiltDir, it) }.firstOrNull { it.isDirectory }
+    ?: ndkPrebuiltDir.listFiles()?.filter { it.isDirectory }?.minByOrNull { it.name }
     ?: error("Android NDK LLVM toolchain was not found")
 val clangTarget = when (rustAndroidTarget) {
     "armv7-linux-androideabi" -> "armv7a-linux-androideabi"
     "i686-linux-android" -> "i686-linux-android"
     else -> rustAndroidTarget
 }
-val androidClang = File(ndkHost, "bin/${clangTarget}28-clang")
+val androidClang = File(ndkHost, "bin/${clangTarget}${plainMinSdk}-clang")
 
 // The Gradle daemon inherits the PATH of whatever shell first started it, which
 // often lacks ~/.cargo/bin, and the daemon cannot fix that after startup. Call

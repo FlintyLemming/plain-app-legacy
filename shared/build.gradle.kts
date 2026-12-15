@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 plugins {
     kotlin("multiplatform")
     id("com.android.kotlin.multiplatform.library")
+    id("com.android.lint")
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
@@ -35,7 +36,12 @@ kotlin {
         compileSdk {
             version = release(37) { minorApiLevel = 1 }
         }
-        minSdk = 28
+        minSdk = 26
+
+        lint {
+            error += "NewApi"
+            abortOnError = true
+        }
 
         // Required so that Compose Multiplatform resources (drawable/strings/etc.)
         // are packaged into the consuming Android app's assets. Without this the

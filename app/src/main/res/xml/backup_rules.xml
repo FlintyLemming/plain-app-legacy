@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full backup content for Android 9-11 (API 28-30).
+<!-- Full backup content for Android 8-11 (API 26-30).
      Defaults already cover databases, files and shared preferences;
      exclude re-downloadable AI models and device-local logs. -->
 <full-backup-content>

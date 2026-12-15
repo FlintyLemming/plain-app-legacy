@@ -27,7 +27,7 @@ internal fun checkJava21Collections(root: File) {
         java21CollectionCalls(file.readText()).map { "${file.relativeTo(root)}:$it" }
     }.toList()
     check(offenders.isEmpty()) {
-        "Java 21-only collection calls found (API 35+, minSdk is 28):\n" +
+        "Java 21-only collection calls found (API 35+, minSdk is 26):\n" +
             offenders.joinToString("\n") +
             "\nUse removeAt(index) / first() / last() / add(0, e) / asReversed() instead."
     }

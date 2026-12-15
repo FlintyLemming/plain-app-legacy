@@ -10,7 +10,7 @@
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="从 F-Droid 下载" height="80">](https://f-droid.org/packages/com.ismartcoding.plain/)
 [<img src="assets/get-it-on-github.png" alt="从 GitHub 下载" height="80">](https://github.com/plainhub/plain-app/releases/latest)
 
-需要 **Android 9 或以上**。Google Play 版不含短信和通话记录功能。需要这两项，请安装 F-Droid 或 GitHub 版并在手机上授权。
+需要 **Android 8 或以上**。Google Play 版不含短信和通话记录功能。需要这两项，请安装 F-Droid 或 GitHub 版并在手机上授权。
 
 [![PlainApp 网页相册中的周末示例照片](https://plainapp.app/screenshots/home-hero/zh/web-2-768.webp)](https://demo.plain.icu/)
 

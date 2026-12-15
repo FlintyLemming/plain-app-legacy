@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
     id("com.android.kotlin.multiplatform.library")
+    id("com.android.lint")
     id("maven-publish")
 }
 
@@ -20,7 +21,12 @@ kotlin {
         compileSdk {
             version = release(37) { minorApiLevel = 1 }
         }
-        minSdk = 28
+        minSdk = 26
+
+        lint {
+            error += "NewApi"
+            abortOnError = true
+        }
 
         androidResources {
             enable = true

@@ -10,7 +10,7 @@ Manage your Android phone from your computer’s browser. Browse photos, move fi
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt='Get it on F-Droid' height="80">](https://f-droid.org/packages/com.ismartcoding.plain/)
 [<img src="https://raw.githubusercontent.com/plainhub/plain-app/main/assets/get-it-on-github.png" alt='Get it on GitHub' height="80">](https://github.com/plainhub/plain-app/releases/latest)
 
-PlainApp runs on **Android 9 or later**. The Google Play version does not include SMS or call-log access. For those features, use the F-Droid or GitHub version and grant the requested permissions.
+PlainApp runs on **Android 8 or later**. The Google Play version does not include SMS or call-log access. For those features, use the F-Droid or GitHub version and grant the requested permissions.
 
 [![PlainApp photo gallery with the Weekend sample album](https://plainapp.app/screenshots/home-hero/en/web-2-768.webp)](https://demo.plain.icu/)
 
