@@ -14,4 +14,4 @@ actual val wifiAwareAttached: StateFlow<Boolean> by lazy {
 }
 
 internal actual val wifiAwareDiscoveredPeerCount: Int
-    get() = if (isWifiAwareSupported) WifiAwareTransport.discoveredPeerCount else 0
+    get() = if (isTPlus() && isWifiAwareSupported) WifiAwareTransport.discoveredPeerCount else 0

@@ -102,7 +102,8 @@ internal object MediaProvider {
     }
 
     private fun trashedRows(): JsonElement {
-        check(isRPlus() && Permission.WRITE_EXTERNAL_STORAGE.isGranted()) { "File trash permission denied" }
+        if (!isRPlus()) error("File trash permission denied")
+        check(Permission.WRITE_EXTERNAL_STORAGE.isGranted()) { "File trash permission denied" }
         val columns = arrayOf(
             MediaStore.Files.FileColumns._ID, MediaStore.MediaColumns.DATA, MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.Files.FileColumns.MEDIA_TYPE, MediaStore.MediaColumns.MIME_TYPE,

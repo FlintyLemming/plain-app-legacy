@@ -67,12 +67,12 @@ object QrCodeBitmapHelper {
             ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
             ExifInterface.ORIENTATION_TRANSPOSE -> {
                 matrix.postRotate(90f)
-                matrix.preScale(-1f, 1f)
+                matrix.postScale(-1f, 1f)
             }
             ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
             ExifInterface.ORIENTATION_TRANSVERSE -> {
                 matrix.postRotate(270f)
-                matrix.preScale(-1f, 1f)
+                matrix.postScale(-1f, 1f)
             }
             ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
             else -> return bitmap
