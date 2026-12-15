@@ -295,7 +295,8 @@ val rustPackages = listOf("debug" to "dev", "release" to "release").associate { 
         environment("CARGO_TARGET_${rustAndroidTarget.uppercase().replace('-', '_')}_AR", File(ndkHost, "bin/llvm-ar").absolutePath)
         commandLine(listOfNotNull(cargoExe.absolutePath, "rustc", "--locked".takeUnless { localCoreOverride },
             "--manifest-path", File(rustCoreDir, "Cargo.toml"), "--lib", "--crate-type", "cdylib",
-            "--profile", profile, "--target", rustAndroidTarget))
+            "--profile", profile, "--target", rustAndroidTarget,
+            "--", "-C", "link-arg=-Wl,--no-undefined"))
     }
     val packageRust = tasks.register<PackageNativeFiles>("packagePlainRustAndroid$suffix") {
         dependsOn(buildRust)
