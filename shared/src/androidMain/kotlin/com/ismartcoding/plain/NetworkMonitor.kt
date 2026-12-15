@@ -6,6 +6,7 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Build
 import com.ismartcoding.plain.platform.network.NetworkEvents
 import com.ismartcoding.plain.platform.network.NetworkInterfaceFacts
 import com.ismartcoding.plain.platform.network.networkType
@@ -38,8 +39,15 @@ object NetworkMonitor {
         }
 
         cm.registerDefaultNetworkCallback(callback)
+        val request = NetworkRequest.Builder().apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                clearCapabilities()
+            } else {
+                removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+            }
+        }.build()
         cm.registerNetworkCallback(
-            NetworkRequest.Builder().clearCapabilities().build(),
+            request,
             object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     networks.add(network)

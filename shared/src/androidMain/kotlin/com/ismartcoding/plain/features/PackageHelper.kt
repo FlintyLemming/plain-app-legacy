@@ -15,6 +15,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import com.ismartcoding.plain.app.AppIntents
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.platform.system.PackageType
@@ -45,8 +46,13 @@ object PackageHelper {
         return getPackageInfoMap(listOf(packageName))[packageName] != null
     }
 
+    @Suppress("DEPRECATION")
+    private fun signingPackageFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES
+        else PackageManager.GET_SIGNATURES
+
     fun installedFacts(): List<AppPackage> = packageManager.getInstalledApplications(0).map { info ->
-        val packageInfo = runCatching { packageManager.getPackageInfo(info.packageName, PackageManager.GET_SIGNING_CERTIFICATES) }
+        val packageInfo = runCatching { packageManager.getPackageInfo(info.packageName, signingPackageFlags()) }
             .getOrElse { PackageInfo().apply { packageName = info.packageName } }
         getPackage(info, packageInfo)
     }
@@ -89,7 +95,7 @@ object PackageHelper {
     }
 
     fun getPackage(packageName: String): AppPackage {
-        val flags = PackageManager.GET_SIGNING_CERTIFICATES
+        val flags = signingPackageFlags()
         val packageInfo = packageManager.getPackageInfo(packageName, flags)
         val appInfo = packageManager.getApplicationInfo(packageName, 0)
         return getPackage(appInfo, packageInfo)
@@ -110,7 +116,7 @@ object PackageHelper {
     }
 
     fun getPackageDetail(packageName: String): PackageDetails {
-        val packageInfo = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val packageInfo = packageManager.getPackageInfo(packageName, signingPackageFlags())
         val appInfo = packageManager.getApplicationInfo(packageName, 0)
         return PackageDetails(
             item = getPackage(appInfo, packageInfo),
@@ -170,10 +176,12 @@ object PackageHelper {
 
     private fun signatures(packageInfo: PackageInfo): MutableSet<Signature> {
         val signatures: MutableSet<Signature> = mutableSetOf()
-        val signingInfo = packageInfo.signingInfo
-        if (signingInfo != null) {
-            signingInfo.signingCertificateHistory?.let { signatures.addAll(it) }
-            signingInfo.apkContentsSigners?.let { signatures.addAll(it) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signingInfo = packageInfo.signingInfo
+            if (signingInfo != null) {
+                signingInfo.signingCertificateHistory?.let { signatures.addAll(it) }
+                signingInfo.apkContentsSigners?.let { signatures.addAll(it) }
+            }
         }
         @Suppress("DEPRECATION")
         packageInfo.signatures?.let { signatures.addAll(it) }

@@ -5,6 +5,8 @@ import com.ismartcoding.plain.features.files.FilesClient
 import com.ismartcoding.plain.models.File as FileEntry
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.lib.withIO
 import com.ismartcoding.plain.lib.extensions.getFilenameFromPath
@@ -27,6 +29,8 @@ import com.ismartcoding.plain.helpers.PathHelper
 import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.rust.native.RustNativeBindings
 import com.ismartcoding.plain.ui.media.thumbnail.ThumbnailGenerator
+import com.ismartcoding.plain.ui.media.thumbnail.applyExifOrientation
+import com.ismartcoding.plain.ui.media.thumbnail.readExifOrientation
 import kotlinx.coroutines.CancellationException
 
 actual fun deleteFileAt(path: String) {
@@ -99,13 +103,17 @@ actual suspend fun decodeImageFileToPng(path: String): ByteArray? = withIO {
         // Cap the decoded edge: a 48 MP HEIC would otherwise allocate ~192 MB
         // per open view, which is fatal on small-heap compatibility containers.
         // 4096 px keeps 12 MP photos pixel-exact.
-        val bitmap = ImageDecoder.decodeBitmap(
-            ImageDecoder.createSource(File(path))
-        ) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            decoder.setTargetSampleSize(DecodePolicy.capSampleSize(
-                info.size.width, info.size.height, DecodePolicy.MAX_FULL_VIEW_EDGE
-            ))
+        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ImageDecoder.decodeBitmap(
+                ImageDecoder.createSource(File(path))
+            ) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                decoder.setTargetSampleSize(DecodePolicy.capSampleSize(
+                    info.size.width, info.size.height, DecodePolicy.MAX_FULL_VIEW_EDGE
+                ))
+            }
+        } else {
+            decodeImageWithBitmapFactory(path) ?: return@withPermit null
         }
         try {
             ByteArrayOutputStream().use { baos ->
@@ -116,6 +124,22 @@ actual suspend fun decodeImageFileToPng(path: String): ByteArray? = withIO {
             bitmap.recycle()
         }
     }
+}
+
+private fun decodeImageWithBitmapFactory(path: String): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val decodeOptions = BitmapFactory.Options().apply {
+        inSampleSize = DecodePolicy.capSampleSize(
+            bounds.outWidth,
+            bounds.outHeight,
+            DecodePolicy.MAX_FULL_VIEW_EDGE,
+        )
+        inPreferredConfig = Bitmap.Config.ARGB_8888
+    }
+    val decoded = BitmapFactory.decodeFile(path, decodeOptions) ?: return null
+    return applyExifOrientation(decoded, readExifOrientation(path))
 }
 
 actual suspend fun decodeThumbnailBytes(

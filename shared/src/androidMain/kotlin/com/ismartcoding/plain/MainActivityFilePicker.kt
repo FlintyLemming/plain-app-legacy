@@ -5,7 +5,6 @@ import com.ismartcoding.plain.ui.i18n.LocaleHelper
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.os.Build
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.ismartcoding.plain.platform.isQPlus
@@ -59,7 +58,7 @@ internal fun MainActivity.handlePickFileEvent(event: PickFileEvent) {
 }
 
 internal fun MainActivity.handleExportFileEvent(event: ExportFileEvent) {
-    if (event.type == ExportFileType.BACKUP && Build.VERSION.SDK_INT == Build.VERSION_CODES.P) {
+    if (event.type == ExportFileType.BACKUP && !isQPlus()) {
         backupToFile(event.fileName)
         return
     }

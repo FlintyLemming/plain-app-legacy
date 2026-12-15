@@ -1,6 +1,7 @@
 package com.ismartcoding.plain.platform.system
 
 import android.os.Build
+import androidx.core.content.pm.PackageInfoCompat
 import com.ismartcoding.plain.activityManager
 import com.ismartcoding.plain.platform.network.wifiAwareAttached
 import com.ismartcoding.plain.appContext
@@ -38,7 +39,7 @@ internal actual fun createRustStartupConfig(): RustStartupConfig {
         osName = "Android",
         osVersion = Build.VERSION.RELEASE,
         appVersion = packageInfo.versionName ?: "",
-        appBuildNumber = packageInfo.longVersionCode.toString(),
+        appBuildNumber = PackageInfoCompat.getLongVersionCode(packageInfo).toString(),
         cpuArch = Build.SUPPORTED_ABIS.firstOrNull() ?: "",
         socModel = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else null,
         wifiAwareSupported = isWifiAwareSupported,

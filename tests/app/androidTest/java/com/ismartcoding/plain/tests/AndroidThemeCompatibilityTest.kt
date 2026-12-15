@@ -1,11 +1,13 @@
 package com.ismartcoding.plain.tests
 
+import android.os.Build
 import android.view.ContextThemeWrapper
 import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ismartcoding.plain.R
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import android.R as AndroidR
@@ -15,6 +17,7 @@ class AndroidThemeCompatibilityTest {
 
     @Test
     fun plainActivityThemeUsesSupportedCutoutMode() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val themedContext = ContextThemeWrapper(context, R.style.Theme_PlainActivity)
         val attributes = themedContext.obtainStyledAttributes(

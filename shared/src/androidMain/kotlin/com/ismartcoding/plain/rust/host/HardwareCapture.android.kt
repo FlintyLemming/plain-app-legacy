@@ -14,6 +14,7 @@ import android.media.MediaCodec
 import android.media.MediaRecorder
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.OrientationEventListener
@@ -146,7 +147,6 @@ private suspend fun captureLens(
         ?.filter { it.upper == CAMERA_FPS }?.maxByOrNull { it.lower }
     val thread = HandlerThread("HardwareCamera").apply { start() }
     val handler = Handler(thread.looper)
-    val executor = Executor { handler.post(it) }
     val closed = CompletableDeferred<Int>()
     val configured = CompletableDeferred<CameraCaptureSession>()
     var device: CameraDevice? = null
@@ -169,7 +169,7 @@ private suspend fun captureLens(
         }
         encoder.start()
         val surface = encoder.getInputSurface()
-        manager.openCamera(lens.id, executor, object : CameraDevice.StateCallback() {
+        manager.openCamera(lens.id, object : CameraDevice.StateCallback() {
             override fun onOpened(camera: CameraDevice) {
                 device = camera
                 if (closed.isCompleted) return camera.close()
@@ -180,8 +180,14 @@ private suspend fun captureLens(
                         }
                         override fun onConfigureFailed(session: CameraCaptureSession) = fail(IllegalStateException("Camera configuration failed"))
                     }
-                    camera.createCaptureSession(SessionConfiguration(SessionConfiguration.SESSION_REGULAR,
-                        listOf(OutputConfiguration(surface)), executor, callback))
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val executor = Executor { handler.post(it) }
+                        camera.createCaptureSession(SessionConfiguration(SessionConfiguration.SESSION_REGULAR,
+                            listOf(OutputConfiguration(surface)), executor, callback))
+                    } else {
+                        @Suppress("DEPRECATION")
+                        camera.createCaptureSession(listOf(surface), callback, handler)
+                    }
                 } catch (error: Exception) {
                     fail(error)
                 }
@@ -194,7 +200,7 @@ private suspend fun captureLens(
                 camera.close()
                 fail(IllegalStateException("Camera error $error"))
             }
-        })
+        }, handler)
         return coroutineScope {
             val capture = launch {
                 try {

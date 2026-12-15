@@ -24,6 +24,7 @@ import coil3.decode.Decoder
 import coil3.decode.ImageSource
 import coil3.fetch.SourceFetchResult
 import coil3.gif.AnimatedImageDecoder
+import coil3.gif.GifDecoder
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.network.okhttp.asNetworkClient
@@ -118,7 +119,11 @@ internal actual fun platformImageLoaderBuilder(context: PlatformContext): ImageL
             addManagedImages { peerImageHttpClient(it).asNetworkClient() }
             add(PackageIconMapper())
             add(SvgDecoder.Factory(true))
-            add(AnimatedImageDecoder.Factory())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                add(AnimatedImageDecoder.Factory())
+            } else {
+                add(GifDecoder.Factory())
+            }
             // ThumbnailDecoder must be before VideoFrameDecoder: for content:// video URIs,
             // ThumbnailDecoder uses ContentResolver.loadThumbnail() which reads the pre-generated
             // MediaStore thumbnail cache (fast). VideoFrameDecoder uses MediaMetadataRetriever
