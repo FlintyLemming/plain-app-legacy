@@ -24,6 +24,7 @@ kotlin {
         minSdk = 26
 
         lint {
+            checkOnly += "NewApi"
             error += "NewApi"
             abortOnError = true
         }

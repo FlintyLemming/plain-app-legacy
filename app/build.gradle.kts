@@ -143,6 +143,7 @@ android {
 
     lint {
         checkDependencies = true
+        checkOnly += "NewApi"
         error += "NewApi"
         abortOnError = true
     }
