@@ -71,6 +71,9 @@ class Routing {
     object ShizukuSetup
 
     @Serializable
+    object ScreenControlSettings
+
+    @Serializable
     object TerminalSettings
 
     @Serializable

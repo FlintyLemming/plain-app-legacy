@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Để dùng Terminal, hãy thiết lập Shizuku trong mục Gỡ lỗi không dây.</string>
     <string name="access_status_enabled">Đã bật</string>
     <string name="access_status_disabled">Đã tắt</string>
+    <string name="screen_control_title">Điều khiển màn hình</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Dùng quyền root để điều khiển màn hình từ xa</string>
+    <string name="screen_control_root_hint">Dùng quyền root để chạm, cuộn và nhập phím với độ trễ thấp mà không cần Shizuku hay Hỗ trợ tiếp cận. Không bật Terminal từ xa.</string>
+    <string name="screen_control_root_update_failed">Không thể bắt đầu điều khiển màn hình bằng quyền root.</string>
+    <string name="screen_control_other_methods_section">Phương thức khác</string>
+    <string name="screen_control_accessibility_title">Hỗ trợ tiếp cận</string>
+    <string name="screen_control_accessibility_hint">Điều khiển màn hình tiêu chuẩn không cần root hay Shizuku</string>
+    <string name="screen_control_shizuku_hint">Điều khiển màn hình độ trễ thấp qua Gỡ lỗi không dây</string>
 </resources>

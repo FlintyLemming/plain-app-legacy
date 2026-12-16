@@ -193,4 +193,13 @@
     <string name="check_root_access">授權 Root</string>
     <string name="root_terminal_access_hint">僅用於遠端終端機，不需要 Shizuku。</string>
     <string name="terminal_setup_shizuku_hint">若要使用終端機，請先在「無線偵錯」中設定 Shizuku。</string>
+    <string name="screen_control_title">螢幕控制</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">使用 Root 遠端控制螢幕</string>
+    <string name="screen_control_root_hint">使用 Root 實現低延遲觸控、捲動與按鍵輸入，無需 Shizuku 或無障礙服務。不會啟用遠端終端機。</string>
+    <string name="screen_control_root_update_failed">無法啟動 Root 螢幕控制。</string>
+    <string name="screen_control_other_methods_section">其他方式</string>
+    <string name="screen_control_accessibility_title">無障礙服務</string>
+    <string name="screen_control_accessibility_hint">無需 Root 或 Shizuku 的標準螢幕控制方式</string>
+    <string name="screen_control_shizuku_hint">透過無線偵錯實現低延遲螢幕控制</string>
 </resources>

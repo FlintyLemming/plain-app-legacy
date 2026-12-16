@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Terminali kullanmak için Kablosuz hata ayıklama bölümünden Shizuku’yu kurun.</string>
     <string name="access_status_enabled">Etkin</string>
     <string name="access_status_disabled">Devre dışı</string>
+    <string name="screen_control_title">Ekran kontrolü</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Uzaktan ekran kontrolü için root kullan</string>
+    <string name="screen_control_root_hint">Shizuku veya Erişilebilirlik olmadan düşük gecikmeli dokunma, kaydırma ve tuş girişi için root kullanın. Uzak terminali etkinleştirmez.</string>
+    <string name="screen_control_root_update_failed">Root ekran kontrolü başlatılamadı.</string>
+    <string name="screen_control_other_methods_section">Diğer yöntemler</string>
+    <string name="screen_control_accessibility_title">Erişilebilirlik</string>
+    <string name="screen_control_accessibility_hint">Root veya Shizuku olmadan standart ekran kontrolü</string>
+    <string name="screen_control_shizuku_hint">Kablosuz hata ayıklama ile düşük gecikmeli ekran kontrolü</string>
 </resources>

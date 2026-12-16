@@ -190,4 +190,13 @@
     <string name="check_root_access">السماح بصلاحيات الجذر</string>
     <string name="root_terminal_access_hint">للطرفية عن بُعد فقط. لا تحتاج إلى Shizuku.</string>
     <string name="terminal_setup_shizuku_hint">لاستخدام الطرفية، اضبط Shizuku في صفحة تصحيح الأخطاء لاسلكيًا.</string>
+    <string name="screen_control_title">التحكم في الشاشة</string>
+    <string name="screen_control_root_title">الجذر</string>
+    <string name="screen_control_root_switch_description">استخدام صلاحية الجذر للتحكم في الشاشة عن بُعد</string>
+    <string name="screen_control_root_hint">استخدم صلاحية الجذر للمس والتمرير وإدخال المفاتيح بزمن استجابة منخفض دون الحاجة إلى Shizuku أو إمكانية الوصول. لا يفعّل الطرفية عن بُعد.</string>
+    <string name="screen_control_root_update_failed">تعذّر بدء التحكم في الشاشة بصلاحية الجذر.</string>
+    <string name="screen_control_other_methods_section">طرق أخرى</string>
+    <string name="screen_control_accessibility_title">إمكانية الوصول</string>
+    <string name="screen_control_accessibility_hint">تحكم قياسي في الشاشة بدون صلاحية الجذر أو Shizuku</string>
+    <string name="screen_control_shizuku_hint">تحكم في الشاشة بزمن استجابة منخفض عبر تصحيح الأخطاء لاسلكيًا</string>
 </resources>

@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Чтобы использовать терминал, настройте Shizuku в разделе «Беспроводная отладка».</string>
     <string name="access_status_enabled">Включено</string>
     <string name="access_status_disabled">Выключено</string>
+    <string name="screen_control_title">Управление экраном</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Использовать Root для удалённого управления экраном</string>
+    <string name="screen_control_root_hint">Используйте Root для касаний, прокрутки и нажатий клавиш с низкой задержкой без Shizuku и специальных возможностей. Не включает удалённый терминал.</string>
+    <string name="screen_control_root_update_failed">Не удалось запустить управление экраном через Root.</string>
+    <string name="screen_control_other_methods_section">Другие способы</string>
+    <string name="screen_control_accessibility_title">Специальные возможности</string>
+    <string name="screen_control_accessibility_hint">Стандартное управление экраном без Root и Shizuku</string>
+    <string name="screen_control_shizuku_hint">Управление экраном с низкой задержкой через «Беспроводную отладку»</string>
 </resources>

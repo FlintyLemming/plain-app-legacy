@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Para usar el terminal, configura Shizuku en Depuración inalámbrica.</string>
     <string name="access_status_enabled">Activado</string>
     <string name="access_status_disabled">Desactivado</string>
+    <string name="screen_control_title">Control de pantalla</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Usar root para controlar la pantalla de forma remota</string>
+    <string name="screen_control_root_hint">Usa root para toques, desplazamiento y teclas con baja latencia sin Shizuku ni Accesibilidad. No activa el terminal remoto.</string>
+    <string name="screen_control_root_update_failed">No se pudo iniciar el control de pantalla con root.</string>
+    <string name="screen_control_other_methods_section">Otros métodos</string>
+    <string name="screen_control_accessibility_title">Accesibilidad</string>
+    <string name="screen_control_accessibility_hint">Control de pantalla estándar sin root ni Shizuku</string>
+    <string name="screen_control_shizuku_hint">Control de pantalla de baja latencia mediante Depuración inalámbrica</string>
 </resources>

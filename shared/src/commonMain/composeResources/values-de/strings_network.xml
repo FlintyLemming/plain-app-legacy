@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Richte Shizuku unter „Drahtloses Debugging“ ein, um das Terminal zu nutzen.</string>
     <string name="access_status_enabled">Aktiviert</string>
     <string name="access_status_disabled">Deaktiviert</string>
+    <string name="screen_control_title">Bildschirmsteuerung</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Root für die Fernsteuerung des Bildschirms verwenden</string>
+    <string name="screen_control_root_hint">Nutze Root für Touch-, Scroll- und Tasteneingaben mit geringer Latenz ohne Shizuku oder Bedienungshilfen. Das Remote-Terminal wird dadurch nicht aktiviert.</string>
+    <string name="screen_control_root_update_failed">Root-Bildschirmsteuerung konnte nicht gestartet werden.</string>
+    <string name="screen_control_other_methods_section">Weitere Methoden</string>
+    <string name="screen_control_accessibility_title">Bedienungshilfen</string>
+    <string name="screen_control_accessibility_hint">Standard-Bildschirmsteuerung ohne Root oder Shizuku</string>
+    <string name="screen_control_shizuku_hint">Bildschirmsteuerung mit geringer Latenz über Drahtloses Debugging</string>
 </resources>

@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Para usar o terminal, configure o Shizuku em Depuração sem fio.</string>
     <string name="access_status_enabled">Ativado</string>
     <string name="access_status_disabled">Desativado</string>
+    <string name="screen_control_title">Controle de tela</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Usar root para controle remoto da tela</string>
+    <string name="screen_control_root_hint">Use root para toque, rolagem e teclas com baixa latência, sem Shizuku nem Acessibilidade. Não ativa o terminal remoto.</string>
+    <string name="screen_control_root_update_failed">Não foi possível iniciar o controle de tela com root.</string>
+    <string name="screen_control_other_methods_section">Outros métodos</string>
+    <string name="screen_control_accessibility_title">Acessibilidade</string>
+    <string name="screen_control_accessibility_hint">Controle de tela padrão sem root nem Shizuku</string>
+    <string name="screen_control_shizuku_hint">Controle de tela de baixa latência via Depuração sem fio</string>
 </resources>

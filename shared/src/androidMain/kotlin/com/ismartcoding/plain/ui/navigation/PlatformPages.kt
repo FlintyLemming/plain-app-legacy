@@ -9,6 +9,7 @@ import com.ismartcoding.plain.platform.system.getDeviceCapabilities
 import com.ismartcoding.plain.platform.system.has
 import com.ismartcoding.plain.ui.settings.WifiAwareDebugPage
 import com.ismartcoding.plain.ui.web.NotificationSettingsPage
+import com.ismartcoding.plain.ui.web.ScreenControlSettingsPage
 import com.ismartcoding.plain.ui.web.ShizukuSetupPage
 import com.ismartcoding.plain.ui.web.TerminalSettingsPage
 
@@ -19,6 +20,7 @@ internal fun NavGraphBuilder.addPlatformPages(navController: NavHostController) 
     val capabilities = getDeviceCapabilities()
     if (Capability.ADB in capabilities) {
         composable<Routing.ShizukuSetup> { ShizukuSetupPage(navController) }
+        composable<Routing.ScreenControlSettings> { ScreenControlSettingsPage(navController) }
         composable<Routing.TerminalSettings> { TerminalSettingsPage(navController) }
     }
     if (Capability.WIFI_AWARE in capabilities) {

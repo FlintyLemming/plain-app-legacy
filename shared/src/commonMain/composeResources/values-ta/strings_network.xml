@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">டெர்மினலைப் பயன்படுத்த, வயர்லெஸ் பிழைத்திருத்தத்தில் Shizuku-வை அமைக்கவும்.</string>
     <string name="access_status_enabled">இயக்கத்தில்</string>
     <string name="access_status_disabled">முடக்கத்தில்</string>
+    <string name="screen_control_title">திரை கட்டுப்பாடு</string>
+    <string name="screen_control_root_title">ரூட்</string>
+    <string name="screen_control_root_switch_description">தொலைநிலை திரை கட்டுப்பாட்டிற்கு ரூட் பயன்படுத்தவும்</string>
+    <string name="screen_control_root_hint">Shizuku அல்லது அணுகல்திறன் இல்லாமல் குறைந்த தாமத தொடுதல், ஸ்க்ரோல் மற்றும் விசை உள்ளீட்டிற்கு ரூட் பயன்படுத்தவும். தொலைநிலை முனையத்தை இயக்காது.</string>
+    <string name="screen_control_root_update_failed">ரூட் திரை கட்டுப்பாட்டைத் தொடங்க முடியவில்லை.</string>
+    <string name="screen_control_other_methods_section">பிற முறைகள்</string>
+    <string name="screen_control_accessibility_title">அணுகல்திறன்</string>
+    <string name="screen_control_accessibility_hint">ரூட் அல்லது Shizuku இல்லாத நிலையான திரை கட்டுப்பாடு</string>
+    <string name="screen_control_shizuku_hint">வயர்லெஸ் பிழைத்திருத்தம் வழியாக குறைந்த தாமத திரை கட்டுப்பாடு</string>
 </resources>

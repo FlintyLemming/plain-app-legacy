@@ -9,6 +9,9 @@ import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.i18n.*
 import com.ismartcoding.plain.platform.system.ShizukuHelper
 import com.ismartcoding.plain.rust.host.terminal.AndroidTerminalHost
+import com.ismartcoding.plain.services.PlainAccessibilityService
+import com.ismartcoding.plain.services.screenmirror.MirrorControlBackend
+import com.ismartcoding.plain.services.screenmirror.RootScreenMirrorControl
 import com.ismartcoding.plain.ui.base.PListItem
 import com.ismartcoding.plain.ui.components.DialogHelper
 import org.jetbrains.compose.resources.StringResource
@@ -58,6 +61,16 @@ internal fun rememberShizukuStep(): ShizukuStep {
     return step
 }
 
+@Composable
+internal fun rememberAccessibilityControlEnabled(): Boolean {
+    var enabled by remember { mutableStateOf(PlainAccessibilityService.isEnabled()) }
+    LifecycleResumeEffect(Unit) {
+        enabled = PlainAccessibilityService.isEnabled()
+        onPauseOrDispose {}
+    }
+    return enabled
+}
+
 internal fun openShizuku() {
     val intent = appContext.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
     if (intent != null) appContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -65,10 +78,22 @@ internal fun openShizuku() {
 }
 
 @Composable
-internal actual fun AdvancedAccessStatusRows(onWirelessDebugging: () -> Unit, onTerminal: () -> Unit) {
+internal actual fun AdvancedAccessStatusRows(
+    onWirelessDebugging: () -> Unit,
+    onScreenControl: () -> Unit,
+    onTerminal: () -> Unit,
+) {
     val wirelessDebuggingEnabled = rememberShizukuStep() == ShizukuStep.Ready
+    val rootControlEnabled by RootScreenMirrorControl.enabled.collectAsState()
+    val accessibilityEnabled = rememberAccessibilityControlEnabled()
+    val screenControlEnabled = MirrorControlBackend.select(
+        rootEnabled = rootControlEnabled,
+        shizukuGranted = { wirelessDebuggingEnabled },
+        accessibilityEnabled = { accessibilityEnabled },
+    ) != null
     val terminalEnabled by AndroidTerminalHost.enabled.collectAsState()
     AccessStatusRow(Res.string.wireless_debugging, wirelessDebuggingEnabled, onWirelessDebugging)
+    AccessStatusRow(Res.string.screen_control_title, screenControlEnabled, onScreenControl)
     AccessStatusRow(Res.string.terminal_title, terminalEnabled, onTerminal)
 }
 

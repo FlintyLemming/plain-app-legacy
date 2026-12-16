@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Per usare il terminale, configura Shizuku in Debug wireless.</string>
     <string name="access_status_enabled">Attivo</string>
     <string name="access_status_disabled">Disattivato</string>
+    <string name="screen_control_title">Controllo schermo</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Usa root per il controllo remoto dello schermo</string>
+    <string name="screen_control_root_hint">Usa root per tocco, scorrimento e tasti a bassa latenza senza Shizuku o Accessibilità. Non abilita il terminale remoto.</string>
+    <string name="screen_control_root_update_failed">Impossibile avviare il controllo schermo tramite root.</string>
+    <string name="screen_control_other_methods_section">Altri metodi</string>
+    <string name="screen_control_accessibility_title">Accessibilità</string>
+    <string name="screen_control_accessibility_hint">Controllo schermo standard senza root o Shizuku</string>
+    <string name="screen_control_shizuku_hint">Controllo schermo a bassa latenza tramite Debug wireless</string>
 </resources>

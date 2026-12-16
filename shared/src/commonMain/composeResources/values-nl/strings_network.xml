@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Stel Shizuku in bij Draadloze foutopsporing om de terminal te gebruiken.</string>
     <string name="access_status_enabled">Ingeschakeld</string>
     <string name="access_status_disabled">Uitgeschakeld</string>
+    <string name="screen_control_title">Schermbediening</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Root gebruiken voor schermbediening op afstand</string>
+    <string name="screen_control_root_hint">Gebruik root voor aanraken, scrollen en toetsinvoer met lage latentie zonder Shizuku of Toegankelijkheid. Schakelt de terminal op afstand niet in.</string>
+    <string name="screen_control_root_update_failed">Schermbediening via root kon niet worden gestart.</string>
+    <string name="screen_control_other_methods_section">Andere methoden</string>
+    <string name="screen_control_accessibility_title">Toegankelijkheid</string>
+    <string name="screen_control_accessibility_hint">Standaard schermbediening zonder root of Shizuku</string>
+    <string name="screen_control_shizuku_hint">Schermbediening met lage latentie via Draadloze foutopsporing</string>
 </resources>

@@ -39,7 +39,11 @@ import com.ismartcoding.plain.ui.theme.PlainTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal expect fun AdvancedAccessStatusRows(onWirelessDebugging: () -> Unit, onTerminal: () -> Unit)
+internal expect fun AdvancedAccessStatusRows(
+    onWirelessDebugging: () -> Unit,
+    onScreenControl: () -> Unit,
+    onTerminal: () -> Unit,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +119,7 @@ fun DesktopAccessSettingsPage(
                     if (adbAvailable) {
                         AdvancedAccessStatusRows(
                             onWirelessDebugging = { navController.navigate(Routing.ShizukuSetup) },
+                            onScreenControl = { navController.navigate(Routing.ScreenControlSettings) },
                             onTerminal = { navController.navigate(Routing.TerminalSettings) },
                         )
                         PListItem(

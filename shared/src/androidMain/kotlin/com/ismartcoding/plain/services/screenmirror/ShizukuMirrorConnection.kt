@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 
-internal class ShizukuMirrorConnection {
+internal class ShizukuMirrorConnection : MirrorInputConnection {
     private val args = Shizuku.UserServiceArgs(ComponentName(appContext, ShizukuMirrorInput::class.java))
         .processNameSuffix("mirror_input").daemon(false)
     private var pending: CompletableDeferred<IBinder>? = null
@@ -34,7 +34,7 @@ internal class ShizukuMirrorConnection {
         }
     }
 
-    suspend fun dispatch(controls: String, size: Point) {
+    override suspend fun dispatch(controls: String, size: Point) {
         val service = binder ?: withContext(Dispatchers.Main.immediate) {
             check(!closed)
             val bound = pending ?: CompletableDeferred<IBinder>().also {
@@ -50,11 +50,11 @@ internal class ShizukuMirrorConnection {
         }
     }
 
-    fun reset() {
+    override fun reset() {
         binder?.let { transact(it, IBinder.FIRST_CALL_TRANSACTION + 1) {} }
     }
 
-    fun close() {
+    override fun close() {
         closed = true
         if (pending == null && binder == null) return
         pending?.cancel()

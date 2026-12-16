@@ -76,3 +76,8 @@
 -keep class com.ismartcoding.plain.rust.native.RustNativeBindings { *; }
 
 -keep class com.ismartcoding.plain.rust.native.RustBleBridge { *; }
+
+# ===== Root mirror daemon (launched via app_process) =====
+-keep class com.ismartcoding.plain.services.screenmirror.RootMirrorDaemon {
+    public static void main(java.lang.String[]);
+}

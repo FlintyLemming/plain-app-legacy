@@ -17,6 +17,7 @@ import com.ismartcoding.plain.lib.logcat.LogCat
 import com.ismartcoding.plain.app.AppIntents
 import com.ismartcoding.plain.ui.platform.notifications.NotificationHelper
 import com.ismartcoding.plain.mediaProjectionManager
+import com.ismartcoding.plain.services.screenmirror.RootScreenMirrorControl
 import com.ismartcoding.plain.services.screenmirror.ScreenMirrorOrientationState
 import com.ismartcoding.plain.services.screenmirror.ShizukuMirrorConnection
 import com.ismartcoding.plain.services.screenmirror.ScreenMirrorPipeline
@@ -155,6 +156,11 @@ class ScreenMirrorService : LifecycleService() {
     override fun onDestroy() {
         super.onDestroy()
         running = false
+        try {
+            RootScreenMirrorControl.reset()
+        } catch (error: RuntimeException) {
+            LogCat.e("Could not reset the Root input service", error)
+        }
         try {
             shizukuInput.close()
         } catch (error: RuntimeException) {

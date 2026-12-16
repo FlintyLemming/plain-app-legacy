@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">ターミナルを使うには、「ワイヤレス デバッグ」で Shizuku を設定してください。</string>
     <string name="access_status_enabled">有効</string>
     <string name="access_status_disabled">無効</string>
+    <string name="screen_control_title">画面操作</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">リモート画面操作に root を使用する</string>
+    <string name="screen_control_root_hint">Shizuku やユーザー補助を使わずに、root で低遅延のタッチ・スクロール・キー入力を行います。リモートターミナルは有効になりません。</string>
+    <string name="screen_control_root_update_failed">root による画面操作を開始できませんでした。</string>
+    <string name="screen_control_other_methods_section">その他の方法</string>
+    <string name="screen_control_accessibility_title">ユーザー補助</string>
+    <string name="screen_control_accessibility_hint">root や Shizuku を使わない標準の画面操作</string>
+    <string name="screen_control_shizuku_hint">ワイヤレス デバッグ経由の低遅延な画面操作</string>
 </resources>

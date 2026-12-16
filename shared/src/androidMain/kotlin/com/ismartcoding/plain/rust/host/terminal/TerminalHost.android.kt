@@ -10,6 +10,7 @@ import com.ismartcoding.plain.Prefs
 import com.ismartcoding.plain.appContext
 import com.ismartcoding.plain.models.AccessErrorCode
 import com.ismartcoding.plain.rust.native.RustHostReports
+import com.ismartcoding.plain.platform.system.RootHelper
 import com.ismartcoding.plain.platform.system.ShizukuHelper
 import com.ismartcoding.plain.platform.system.getDeviceName
 import com.ismartcoding.plain.rust.host.HostResult
@@ -29,9 +30,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import rikka.shizuku.Shizuku
-import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 internal actual suspend fun terminalHost(method: String, params: JsonElement?): HostResult {
     val values = requireNotNull(params).jsonObject
@@ -75,10 +74,8 @@ internal object AndroidTerminalHost {
     val enabled = status.asStateFlow()
     private var binding: TerminalConnection? = null
     private var generation = 0
-    val su: String? get() = System.getenv("PATH")?.split(File.pathSeparatorChar)
-        ?.firstNotNullOfOrNull { dir -> File(dir, "su").takeIf { it.isAbsolute && it.canExecute() }?.path }
-    private val root = MutableStateFlow(false)
-    val rootGranted = root.asStateFlow()
+    val su: String? get() = RootHelper.su
+    val rootGranted = RootHelper.granted
 
     init {
         Shizuku.addBinderDeadListener {
@@ -86,24 +83,13 @@ internal object AndroidTerminalHost {
         }
     }
 
-    fun access(rootGranted: Boolean = root.value): TerminalAccess? =
+    fun access(rootGranted: Boolean = RootHelper.isGranted()): TerminalAccess? =
         TerminalAccess.select(rootGranted, ::adbAvailable)
 
     private fun adbAvailable(): Boolean = ShizukuHelper.isGranted() &&
         runCatching { Shizuku.getUid() == ShizukuTerminalService.SHELL_UID }.getOrDefault(false)
 
-    suspend fun checkRoot(): Boolean = withContext(Dispatchers.IO) {
-        val path = su ?: return@withContext false
-        val child = ProcessBuilder(path, "-c", "/system/bin/id -u").redirectErrorStream(true).start()
-        try {
-            val granted = child.waitFor(30, TimeUnit.SECONDS) && child.exitValue() == 0 &&
-                child.inputStream.bufferedReader().use { it.readLine() } == "0"
-            root.value = granted
-            granted
-        } finally {
-            if (child.isAlive) child.destroyForcibly()
-        }
-    }
+    suspend fun checkRoot(): Boolean = RootHelper.checkRoot()
 
     // The root PTY is started here, from the phone UI. Network requests never launch su.
     suspend fun setEnabled(value: Boolean) {
@@ -124,7 +110,7 @@ internal object AndroidTerminalHost {
                     }
                 } catch (error: Exception) {
                     opened?.beginClose()
-                    if (error !is CancellationException) root.value = false
+                    if (error !is CancellationException) RootHelper.clearGranted()
                     throw error
                 }
             }

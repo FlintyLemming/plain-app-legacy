@@ -147,4 +147,13 @@
     <string name="terminal_setup_shizuku_hint">Pour utiliser le terminal, configurez Shizuku dans Débogage sans fil.</string>
     <string name="access_status_enabled">Activé</string>
     <string name="access_status_disabled">Désactivé</string>
+    <string name="screen_control_title">Contrôle de l’écran</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Utiliser l’accès root pour le contrôle d’écran à distance</string>
+    <string name="screen_control_root_hint">Utilisez l’accès root pour le tactile, le défilement et les touches à faible latence sans Shizuku ni Accessibilité. N’active pas le terminal à distance.</string>
+    <string name="screen_control_root_update_failed">Impossible de démarrer le contrôle de l’écran via root.</string>
+    <string name="screen_control_other_methods_section">Autres méthodes</string>
+    <string name="screen_control_accessibility_title">Accessibilité</string>
+    <string name="screen_control_accessibility_hint">Contrôle d’écran standard sans root ni Shizuku</string>
+    <string name="screen_control_shizuku_hint">Contrôle d’écran à faible latence via Débogage sans fil</string>
 </resources>

@@ -194,4 +194,13 @@
     <string name="check_root_access">Authorize Root</string>
     <string name="root_terminal_access_hint">For the remote terminal only. Shizuku is not required.</string>
     <string name="terminal_setup_shizuku_hint">Set up Shizuku in Wireless debugging to use the terminal.</string>
+    <string name="screen_control_title">Screen control</string>
+    <string name="screen_control_root_title">Root</string>
+    <string name="screen_control_root_switch_description">Use Root for remote screen control</string>
+    <string name="screen_control_root_hint">Use Root for low-latency touch, scroll, and key input without Shizuku or Accessibility. Does not enable the remote terminal.</string>
+    <string name="screen_control_root_update_failed">Could not start Root screen control.</string>
+    <string name="screen_control_other_methods_section">Other methods</string>
+    <string name="screen_control_accessibility_title">Accessibility</string>
+    <string name="screen_control_accessibility_hint">Standard screen control without Root or Shizuku</string>
+    <string name="screen_control_shizuku_hint">Low-latency screen control via Wireless debugging</string>
 </resources>
