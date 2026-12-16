@@ -1,0 +1,270 @@
+name: Build Android (arm64-v8a)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name without leading v (e.g. 4.0.8-legacy.1). Blank uses app/build.gradle.kts.'
+        required: false
+        type: string
+      publish_release:
+        description: 'Create or update GitHub Release for tag v<version>'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-arm64-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-arm64:
+    name: Build arm64-v8a APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve version and versionCode
+        id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          text = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          code_match = re.search(r'(?m)^\s*val vCode = (\d+)\s*$', text)
+          name_match = re.search(r'(?m)^\s*versionName\s*=.*?"(\d+\.\d+\.\d+)"\s*$', text)
+          if not code_match or not name_match:
+              raise SystemExit("Could not parse base vCode / versionName from app/build.gradle.kts")
+
+          base_vcode = int(code_match.group(1))
+          base_version = name_match.group(1)
+
+          if os.environ.get("GITHUB_REF_TYPE") == "tag":
+              raw = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          elif os.environ.get("INPUT_VERSION", "").strip():
+              raw = os.environ["INPUT_VERSION"].strip().removeprefix("v")
+          else:
+              raw = base_version
+
+          pattern = re.compile(
+              r'^([0-9]+\.[0-9]+\.[0-9]+)(?:-legacy\.([0-9]+))?(?:-(alpha|beta|rc)(?:\.?[0-9]+)?)?$'
+          )
+          m = pattern.fullmatch(raw)
+          if not m:
+              raise SystemExit(
+                  f"Invalid version '{raw}'. Expected e.g. 4.0.8-legacy.1, 4.0.8-legacy.1-rc.1, or 4.0.8"
+              )
+
+          upstream_ver = m.group(1)
+          rev = int(m.group(2)) if m.group(2) is not None else 0
+          if not (0 <= rev <= 99):
+              raise SystemExit(f"Legacy revision must be between 0 and 99 (got {rev})")
+
+          if upstream_ver != base_version:
+              print(
+                  f"::warning::Tag/input base version ({upstream_ver}) differs from app/build.gradle.kts ({base_version})",
+                  file=sys.stderr,
+              )
+
+          version_code = base_vcode * 100 + rev
+          is_prerelease = "true" if m.group(3) is not None else "false"
+          tag_name = f"v{raw}"
+          apk_name = f"PlainApp-{raw}-arm64-Recommended.apk"
+
+          print(f"version_name={raw}")
+          print(f"version_code={version_code}")
+          print(f"tag_name={tag_name}")
+          print(f"apk_name={apk_name}")
+          print(f"is_prerelease={is_prerelease}")
+          PY
+
+      - name: Print resolved build metadata
+        run: |
+          echo "versionName:   ${{ steps.meta.outputs.version_name }}"
+          echo "versionCode:   ${{ steps.meta.outputs.version_code }}"
+          echo "tagName:       ${{ steps.meta.outputs.tag_name }}"
+          echo "apkName:       ${{ steps.meta.outputs.apk_name }}"
+          echo "isPrerelease:  ${{ steps.meta.outputs.is_prerelease }}"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle daemon JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: jetbrains
+          java-version: '21'
+          cache: gradle
+
+      - name: Configure Android SDK, NDK, and Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$SDK_DIR/licenses"
+          echo "sdk.dir=$SDK_DIR" > ./local.properties
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+
+          NDK_DIR="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-}}"
+          if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
+            NDK_DIR=$(find "$SDK_DIR/ndk" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n1 || true)
+          fi
+          if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
+            echo "Android NDK not found under $SDK_DIR/ndk" >&2
+            exit 1
+          fi
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          CLANG="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          test -x "$CLANG"
+          echo "Using NDK: $NDK_DIR ($CLANG)"
+
+          export PATH="$HOME/.cargo/bin:$PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          rustup show active-toolchain
+          rustup target add aarch64-linux-android
+
+      - name: Restore release keystore
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_B64:?Configure KEYSTORE_B64 in repository secrets}"
+          : "${ANDROID_STORE_PASSWORD:?Configure ANDROID_STORE_PASSWORD in repository secrets}"
+          : "${ANDROID_KEY_PASSWORD:?Configure ANDROID_KEY_PASSWORD in repository secrets}"
+          ALIAS="${ANDROID_KEY_ALIAS:-release}"
+
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > ./app/release.jks
+          cat > ./keystore.properties <<EOF
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ALIAS
+          storeFile=release.jks
+          EOF
+
+      - name: Build arm64-v8a release APK
+        shell: bash
+        env:
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          GRADLE_OPTS: -Xmx6g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8 -XX:+UseG1GC
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          if ! ./gradlew :app:assembleGithubRelease \
+            -PabiFilters=arm64-v8a \
+            -PplainVersionName="$VERSION_NAME" \
+            -PplainVersionCode="$VERSION_CODE" \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8 -XX:+UseG1GC" \
+            -Dkotlin.daemon.jvmargs="-Xmx4g" \
+            --no-daemon; then
+            MISSING_FILE="./app/build/outputs/mapping/githubRelease/missing_rules.txt"
+            if [ -f "$MISSING_FILE" ]; then
+              echo "========== R8 missing_rules.txt =========="
+              cat "$MISSING_FILE"
+              echo "=========================================="
+            fi
+            exit 1
+          fi
+
+      - name: Package and verify APK
+        shell: bash
+        env:
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          cp ./app/build/outputs/apk/github/release/app-github-release.apk "./$APK_NAME"
+          cp ./app/build/outputs/mapping/githubRelease/mapping.txt ./mapping-github-release.txt
+
+          # Verify ABI contents
+          unzip -l "$APK_NAME" | grep -q "lib/arm64-v8a/libplain_rust.so"
+          if unzip -l "$APK_NAME" | grep -q "lib/armeabi-v7a/"; then
+            echo "$APK_NAME unexpectedly contains armeabi-v7a libraries" >&2
+            exit 1
+          fi
+
+          # Verify launcher shortcut resources
+          bash scripts/tests/check-launcher-shortcuts-apk.sh "$APK_NAME"
+
+          # Verify package metadata and signature
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f -executable | sort -V | tail -n1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f -executable | sort -V | tail -n1)
+          BADGING=$("$AAPT2" dump badging "$APK_NAME")
+          echo "$BADGING" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:)"
+          echo "$BADGING" | grep -q "versionCode='$VERSION_CODE'"
+          echo "$BADGING" | grep -q "versionName='$VERSION_NAME'"
+          echo "$BADGING" | grep -q "sdkVersion:'26'"
+          "$APKSIGNER" verify --print-certs "$APK_NAME"
+
+          sha256sum "$APK_NAME" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f ./app/release.jks ./keystore.properties
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plainapp-${{ steps.meta.outputs.version_name }}-arm64
+          path: |
+            ${{ steps.meta.outputs.apk_name }}
+            SHA256SUMS.txt
+            mapping-github-release.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.meta.outputs.tag_name }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$APK_NAME" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            SHA256=$(awk '{print $1}' SHA256SUMS.txt)
+            NOTES=$(printf '%s\n' \
+              "Android 8.0+ (API 26) \`arm64-v8a\` release build." \
+              "" \
+              "- **Version**: \`$VERSION_NAME\` (\`versionCode=$VERSION_CODE\`)" \
+              "- **APK**: \`$APK_NAME\`" \
+              "- **SHA-256**: \`$SHA256\`")
+            FLAGS=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PlainApp $VERSION_NAME" --notes "$NOTES" --generate-notes)
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              FLAGS+=(--prerelease)
+            fi
+            gh release create "$TAG_NAME" "${FLAGS[@]}" -- "$APK_NAME" SHA256SUMS.txt
+          fi

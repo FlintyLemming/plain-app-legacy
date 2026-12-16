@@ -36,7 +36,7 @@ import com.ismartcoding.plain.ui.settings.UpdateViewModel
 import com.ismartcoding.plain.ui.resources.Res as UiRes
 import com.ismartcoding.plain.ui.resources.lightbulb as ui_drawable_lightbulb
 
-private const val GITHUB_RELEASES_URL = "https://github.com/plainhub/plain-app/releases/latest"
+private const val GITHUB_RELEASES_URL = "https://github.com/FlintyLemming/plain-app-legacy/releases/latest"
 
 @Composable
 fun UpdateBanner(updateVM: UpdateViewModel) {

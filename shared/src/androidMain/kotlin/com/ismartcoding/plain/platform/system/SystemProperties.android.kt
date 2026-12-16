@@ -49,8 +49,8 @@ internal actual fun createRustStartupConfig(): RustStartupConfig {
         supportedAbis = Build.SUPPORTED_ABIS.toList(),
         updateSource = if (buildChannel == AppChannelType.GITHUB.name) {
             StartupUpdateSource(
-                url = "https://api.github.com/repos/plainhub/plain-app/releases/latest",
-                pageUrl = "https://github.com/plainhub/plain-app/releases/latest",
+                url = "https://api.github.com/repos/FlintyLemming/plain-app-legacy/releases/latest",
+                pageUrl = "https://github.com/FlintyLemming/plain-app-legacy/releases/latest",
                 assets = listOf(
                     StartupUpdateAssetRule(
                         requiredAbis = listOf("arm64-v8a", "x86_64", "riscv64"),

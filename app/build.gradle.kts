@@ -48,8 +48,8 @@ android {
             }
 
         val vCode = 730
-        versionCode = vCode - singleAbiNum
-        versionName = "4.0.8"
+        versionCode = providers.gradleProperty("plainVersionCode").orNull?.toInt() ?: (vCode - singleAbiNum)
+        versionName = providers.gradleProperty("plainVersionName").orNull ?: "4.0.8"
 
         ndk {
             //noinspection ChromeOsAbiSupport
