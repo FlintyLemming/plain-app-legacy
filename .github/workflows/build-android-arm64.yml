@@ -143,6 +143,19 @@ jobs:
           rustup show active-toolchain
           rustup target add aarch64-linux-android
 
+      - name: Cache Rust toolchain artifacts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            app/build/rust-target/
+          key: rust-arm64-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'plain-rs/Cargo.lock', 'plain-rs/Cargo.toml', 'plain-rs/src/**') }}
+          restore-keys: |
+            rust-arm64-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'plain-rs/Cargo.lock') }}-
+            rust-arm64-${{ runner.os }}-
+
       - name: Restore release keystore
         shell: bash
         env:
@@ -203,8 +216,9 @@ jobs:
           cp ./app/build/outputs/mapping/githubRelease/mapping.txt ./mapping-github-release.txt
 
           # Verify ABI contents
-          unzip -l "$APK_NAME" | grep -q "lib/arm64-v8a/libplain_rust.so"
-          if unzip -l "$APK_NAME" | grep -q "lib/armeabi-v7a/"; then
+          ZIP_LIST=$(unzip -l "$APK_NAME")
+          grep -q "lib/arm64-v8a/libplain_rust.so" <<< "$ZIP_LIST"
+          if grep -q "lib/armeabi-v7a/" <<< "$ZIP_LIST"; then
             echo "$APK_NAME unexpectedly contains armeabi-v7a libraries" >&2
             exit 1
           fi
@@ -216,10 +230,10 @@ jobs:
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f -executable | sort -V | tail -n1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f -executable | sort -V | tail -n1)
           BADGING=$("$AAPT2" dump badging "$APK_NAME")
-          echo "$BADGING" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:)"
-          echo "$BADGING" | grep -q "versionCode='$VERSION_CODE'"
-          echo "$BADGING" | grep -q "versionName='$VERSION_NAME'"
-          echo "$BADGING" | grep -q "sdkVersion:'26'"
+          grep -E "^(package:|minSdkVersion:|sdkVersion:|targetSdkVersion:|native-code:)" <<< "$BADGING"
+          grep -q "versionCode='$VERSION_CODE'" <<< "$BADGING"
+          grep -q "versionName='$VERSION_NAME'" <<< "$BADGING"
+          grep -Eq "^(minSdkVersion|sdkVersion):'26'$" <<< "$BADGING"
           "$APKSIGNER" verify --print-certs "$APK_NAME"
 
           sha256sum "$APK_NAME" > SHA256SUMS.txt
